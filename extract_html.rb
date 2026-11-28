@@ -87,11 +87,12 @@ class Prod
     end
     obj.merge!(extract_content(body))
     obj.merge!(extract_photo(body))
+    obj.merge!(extract_sticker(body))
+    obj.merge!(extract_video(body))
+    obj.merge!(extract_media(body))
+
     # TODO:
     # class="media_wrap clearfix"
-    # class="sticker_wrap clearfix pull_left"
-    # class="video_file_wrap clearfix pull_left round"
-    # class="video_file_wrap clearfix pull_left"
   end
 
   def extract_date(body)
@@ -139,6 +140,42 @@ class Prod
     sizes = extract_sizes(img, 'photo_')
     { photo: img.attributes['src'].value }.
       merge(sizes)
+  end
+
+  def extract_sticker(body)
+    img = body.css('a.sticker_wrap > img.sticker').first
+    return {} if img.nil?
+
+    sizes = extract_sizes(img, 'sticker_')
+    { sticker: img.attributes['src'].value }.
+      merge(sizes)
+  end
+
+  def extract_video(body)
+    # TODO: duration
+    wrap = body.css('a.video_file_wrap').first
+    return {} if wrap.nil?
+
+    round = wrap.classes.include?('round')
+    ref = wrap.attributes['href'].value
+    img = wrap.css('img.video_file').first
+    return {} if img.nil?
+
+    sizes = extract_sizes(img, 'video_file_') unless round
+    sizes ||= {}
+    { video_file_thumb: img.attributes['src'].value, video_file: ref, video_file_round: round }.
+      merge(sizes)
+  end
+
+  def extract_media(body)
+    # TODO:
+    # <div class="media_wrap clearfix">
+    # <a class="webpage_preview clearfix" href="https://youtu.be/13cD0fAticU" style="border-left-color: #64bf47">
+    # <img class="webpage_photo pull_right" src="webpage_thumbs/webpage_340_0.jpg"/>
+    # <div class="webpage_site" style="color: #64bf47">YouTube</div>
+    # <div class="webpage_title bold">Терехин Константин - Тинкути тейшо</div>
+    # <div class="webpage_description">Объяснение принципа окинавского карате тинкути. 
+    {}
   end
 
   def extract_sizes(tag, prefix)
