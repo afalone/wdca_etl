@@ -161,13 +161,20 @@ class Prod
     img = wrap.css('img.video_file').first
     return {} if img.nil?
 
-    sizes = extract_sizes(img, 'video_file_') unless round
-    sizes ||= {}
-    { video_file_thumb: img.attributes['src'].value, video_file: ref, video_file_round: round }.
-      merge(sizes)
+    sizes = extract_sizes(img, '') unless round
+    { video_file: { thumb: img.attributes['src'].value, ref:, round: }.merge(sizes || {}) }
   end
 
   def extract_media(body)
+    # TODO: desc
+    wrap = body.css('div.media_wrap > a.webpage_preview').first
+    return {} if wrap.nil?
+
+    ref = wrap.attributes['href'].value
+    img_hold = wrap.css('img.webpage_photo').first
+    img = img_hold.attributes['src'].value if img_hold
+    site = wrap.css('div.webpage_site').first&.content
+    title = wrap.css('div.webpage_title').first&.content
     # TODO:
     # <div class="media_wrap clearfix">
     # <a class="webpage_preview clearfix" href="https://youtu.be/13cD0fAticU" style="border-left-color: #64bf47">
@@ -175,7 +182,7 @@ class Prod
     # <div class="webpage_site" style="color: #64bf47">YouTube</div>
     # <div class="webpage_title bold">Терехин Константин - Тинкути тейшо</div>
     # <div class="webpage_description">Объяснение принципа окинавского карате тинкути. 
-    {}
+    { media: { ref:, thumb: img, site:, title: }.compact }
   end
 
   def extract_sizes(tag, prefix)
