@@ -10,7 +10,6 @@ class Prod
 
     LIST.each { |num| process_file(data, "data/messages#{num}.html") }
 
-    pp data[:messages].size, data[:messages].last(5), data[:messages].first(10)
     js = JSON.generate(data)
     File.open('data/messages.json', 'w') { |f| f.write(js) }
   end
@@ -82,9 +81,9 @@ class Prod
     unless obj[:joined]
       obj.merge!(extract_date(body))
       obj.merge!(extract_from(body))
-      obj.merge!(extract_forwarded(body))
-      obj.merge!(extract_reply(body))
     end
+    obj.merge!(extract_forwarded(body))
+    obj.merge!(extract_reply(body))
     obj.merge!(extract_content(body))
     obj.merge!(extract_photo(body))
     obj.merge!(extract_sticker(body))
